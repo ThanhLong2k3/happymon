@@ -1,4 +1,4 @@
-import { Button, Card, Popconfirm, Space, Table, Tag } from "antd";
+import { Button, Card, Popconfirm, Space, Switch, Table, Tag } from "antd";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import {
   eventStatusLabels,
@@ -14,7 +14,7 @@ const statusColors = {
   unknown: "default",
 };
 
-export default function EventsView({ activeMenu, renderSearch, filteredEvents, openModal, deleteEvent, adminTableScroll }) {
+export default function EventsView({ activeMenu, renderSearch, filteredEvents, openModal, deleteEvent, updateHomepageVisibility, adminTableScroll }) {
   if (activeMenu !== "events") return null;
 
   return (
@@ -48,6 +48,24 @@ export default function EventsView({ activeMenu, renderSearch, filteredEvents, o
           { title: "Thời gian", dataIndex: "eventDate", width: 190, render: (date) => formatEventDate(date) },
           { title: "Địa điểm", dataIndex: "location", width: 210, render: (location) => location || "—" },
           { title: "Trạng thái", dataIndex: "eventDate", width: 150, render: (date) => { const status = getEventStatus(date); return <Tag color={statusColors[status]}>{eventStatusLabels[status]}</Tag>; } },
+          {
+            title: "Trang chủ",
+            dataIndex: "isPublished",
+            width: 150,
+            render: (isPublished, event) => (
+              <Space>
+                <Switch
+                  checked={isPublished !== false && isPublished !== 0}
+                  checkedChildren="Hiện"
+                  unCheckedChildren="Ẩn"
+                  onChange={(checked) => updateHomepageVisibility("event", event, checked)}
+                />
+                <Tag color={isPublished !== false && isPublished !== 0 ? "green" : "default"}>
+                  {isPublished !== false && isPublished !== 0 ? "Đã đăng" : "Chưa đăng"}
+                </Tag>
+              </Space>
+            ),
+          },
           {
             title: "Mô tả",
             dataIndex: "summary",

@@ -11,7 +11,13 @@ export default function AdminLogin({ loading, onLogin }) {
     <div className="admin-login-screen">
       <Card className="login-card">
         <div style={{ textAlign: "center", marginBottom: 28 }}>
-          <span style={{ fontSize: 40, color: "#e5bd61" }}>🌱</span>
+          <img
+            src="/HappyMon.png"
+            alt="Logo Happy Montessori"
+            width="88"
+            height="88"
+            style={{ display: "block", objectFit: "contain", margin: "0 auto 8px" }}
+          />
           <Title level={3} style={{ color: "#750285", margin: "8px 0 4px" }}>
             Happy Montessori
           </Title>
@@ -22,6 +28,7 @@ export default function AdminLogin({ loading, onLogin }) {
           form={form}
           layout="vertical"
           onFinish={onLogin}
+          className="admin-login-form"
         >
           <Form.Item
             name="username"

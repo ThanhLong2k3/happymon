@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert, Button, Card, Form, Input, Spin, message } from "antd";
+import { Alert, Button, Card, Col, Form, Input, Row, Spin, message } from "antd";
+import { SaveOutlined } from "@ant-design/icons";
 import ImageUploadField from "../../shared/components/ImageUploadField.jsx";
 import RichTextEditor from "../../shared/components/RichTextEditor.jsx";
 import { updateManagedPage } from "./api.js";
@@ -27,10 +28,25 @@ export default function ManagedPageView({ activeMenu, managedPage, adminFetch, t
 
   if (!config) return null;
   if (managedPage?.pageKey === activeMenu && managedPage?.loadError) {
-    return <Alert type="error" showIcon message="Không tải được nội dung trang" description={typeof managedPage.loadError === "string" ? managedPage.loadError : "Kiểm tra dữ liệu content_items và tải lại mục quản lý."} />;
+    return (
+      <Alert
+        type="error"
+        showIcon
+        message="Không tải được nội dung trang"
+        description={
+          typeof managedPage.loadError === "string"
+            ? managedPage.loadError
+            : "Kiểm tra dữ liệu content_items và tải lại mục quản lý."
+        }
+      />
+    );
   }
   if (managedPage?.pageKey !== activeMenu) {
-    return <div style={{ display: "grid", minHeight: 240, placeItems: "center" }}><Spin size="large" /></div>;
+    return (
+      <div style={{ display: "grid", minHeight: 240, placeItems: "center" }}>
+        <Spin size="large" />
+      </div>
+    );
   }
 
   async function savePage(values) {
@@ -49,22 +65,56 @@ export default function ManagedPageView({ activeMenu, managedPage, adminFetch, t
   }
 
   return (
-    <Card className="admin-card-table managed-page-card" title={config.title}>
+    <Card
+      className="admin-card-table managed-page-card"
+      title={config.title}
+      extra={
+        <Button
+          type="primary"
+          icon={<SaveOutlined />}
+          loading={saving}
+          onClick={() => form.submit()}
+        >
+          Lưu nội dung trang
+        </Button>
+      }
+    >
       <Form form={form} layout="vertical" onFinish={savePage}>
-        <Form.Item name="title" label="Tiêu đề trang" rules={[{ required: true, message: "Vui lòng nhập tiêu đề" }]}>
-          <Input />
-        </Form.Item>
-        <Form.Item name="excerpt" label="Mô tả ngắn">
-          <Input.TextArea rows={3} />
-        </Form.Item>
-        <Form.Item name="featuredImage" label="Ảnh đại diện trang">
-          <ImageUploadField token={token} apiFetch={adminFetch} />
-        </Form.Item>
-        <Form.Item name="body" label="Nội dung chi tiết" rules={[{ required: true, message: "Vui lòng nhập nội dung" }]}>
-          <RichTextEditor token={token} apiFetch={adminFetch} />
-        </Form.Item>
+        <Row gutter={[24, 16]}>
+          <Col xs={24} lg={16}>
+            <Form.Item
+              name="title"
+              label="Tiêu đề trang"
+              rules={[{ required: true, message: "Vui lòng nhập tiêu đề" }]}
+            >
+              <Input size="large" placeholder="Nhập tiêu đề trang..." />
+            </Form.Item>
+            <Form.Item
+              name="body"
+              label="Nội dung chi tiết"
+              rules={[{ required: true, message: "Vui lòng nhập nội dung" }]}
+            >
+              <RichTextEditor token={token} apiFetch={adminFetch} />
+            </Form.Item>
+          </Col>
+
+          <Col xs={24} lg={8}>
+            <Form.Item name="featuredImage" label="Ảnh đại diện trang">
+              <ImageUploadField token={token} apiFetch={adminFetch} />
+            </Form.Item>
+            <Form.Item name="excerpt" label="Mô tả ngắn">
+              <Input.TextArea
+                rows={5}
+                placeholder="Mô tả tóm tắt nội dung trang..."
+              />
+            </Form.Item>
+          </Col>
+        </Row>
+
         <div className="managed-page-actions">
-          <Button type="primary" htmlType="submit" loading={saving}>Lưu nội dung trang</Button>
+          <Button type="primary" icon={<SaveOutlined />} htmlType="submit" loading={saving}>
+            Lưu nội dung trang
+          </Button>
         </div>
       </Form>
     </Card>

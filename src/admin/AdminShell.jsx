@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Avatar,
@@ -6,6 +7,7 @@ import {
   Layout,
   Menu,
   Space,
+  Tooltip,
   Typography,
 } from "antd";
 import {
@@ -22,17 +24,20 @@ import {
   MailOutlined,
   PlusOutlined,
   ReadOutlined,
+  SettingOutlined,
   ShoppingOutlined,
   SolutionOutlined,
   TeamOutlined,
   UserOutlined,
 } from "@ant-design/icons";
 
+import ChangePasswordModal from "./features/auth/ChangePasswordModal.jsx";
+
 const { Header, Sider, Content } = Layout;
 const { Title, Text } = Typography;
 
 const pageTitles = {
-  contacts: "Qu\u1ea3n L\u00fd Li\u00ean h\u1ec7",
+  contacts: "Quản Lý Liên hệ",
   dashboard: "Bảng Điều Khiển Trung Tâm",
   submissions: "Quản Lý Đăng Ký Tuyển Sinh",
   teachers: "Danh Sách Đội Ngũ Giáo Viên",
@@ -60,6 +65,8 @@ export default function AdminShell({
   activeMenu,
   stats,
   adminUser,
+  token,
+  adminFetch,
   onMenuChange,
   onLogout,
   onOpenModal,
@@ -124,6 +131,19 @@ export default function AdminShell({
     products: "school",
   }[activeMenu];
   const createAction = createActions[activeMenu];
+  const [openKeys, setOpenKeys] = useState(() => (selectedGroup ? [selectedGroup] : []));
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (selectedGroup) {
+      setOpenKeys([selectedGroup]);
+    }
+  }, [selectedGroup]);
+
+  function handleOpenChange(keys) {
+    const latestOpenKey = keys.find((key) => !openKeys.includes(key));
+    setOpenKeys(latestOpenKey ? [latestOpenKey] : []);
+  }
 
   return (
     <Layout className="admin-layout-root">
@@ -136,25 +156,18 @@ export default function AdminShell({
           </div>
         </div>
 
-        <Menu
-          mode="inline"
-          selectedKeys={[activeMenu]}
-          defaultOpenKeys={selectedGroup ? [selectedGroup] : []}
-          onClick={({ key }) => onMenuChange(key)}
-          items={menuItems}
-          style={{ marginTop: 16, padding: "0 8px" }}
-        />
+        <div className="admin-sider__menu">
+          <Menu
+            mode="inline"
+            selectedKeys={[activeMenu]}
+            openKeys={openKeys}
+            onOpenChange={handleOpenChange}
+            onClick={({ key }) => onMenuChange(key)}
+            items={menuItems}
+          />
+        </div>
 
-        <div
-          style={{
-            position: "absolute",
-            bottom: 20,
-            left: 16,
-            right: 16,
-            borderTop: "1px solid #eee3f0",
-            paddingTop: 16,
-          }}
-        >
+        <div className="admin-sider__footer">
           <div
             style={{
               display: "flex",
@@ -195,15 +208,26 @@ export default function AdminShell({
                 Website ↗
               </Button>
             </Link>
-            <Button
-              size="small"
-              danger
-              type="text"
-              icon={<LogoutOutlined />}
-              onClick={onLogout}
-            >
-              Thoát
-            </Button>
+            <Space size={2}>
+              <Tooltip title="Đổi mật khẩu">
+                <Button
+                  size="small"
+                  type="text"
+                  icon={<SettingOutlined />}
+                  onClick={() => setPasswordModalOpen(true)}
+                  style={{ color: "#625b68" }}
+                />
+              </Tooltip>
+              <Button
+                size="small"
+                danger
+                type="text"
+                icon={<LogoutOutlined />}
+                onClick={onLogout}
+              >
+                Thoát
+              </Button>
+            </Space>
           </Space>
         </div>
       </Sider>
@@ -227,6 +251,12 @@ export default function AdminShell({
         </Header>
         <Content className="admin-content-body">{children}</Content>
       </Layout>
+      <ChangePasswordModal
+        open={passwordModalOpen}
+        onClose={() => setPasswordModalOpen(false)}
+        token={token}
+        apiFetch={adminFetch}
+      />
     </Layout>
   );
 }

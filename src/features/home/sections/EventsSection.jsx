@@ -7,7 +7,7 @@ export default function EventsSection({ events = [] }) {
   if (!events.length) return null;
 
   return (
-    <section className="site-section" style={{ background: "#ffffff" }}>
+    <section className="site-section home-events-section" style={{ background: "#ffffff" }}>
       <div className="site-container">
         <div className="events-section-heading">
           <div>

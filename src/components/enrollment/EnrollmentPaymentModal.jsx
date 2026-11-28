@@ -14,6 +14,16 @@ import { IMAGE_TYPES } from "./useEnrollmentRegistration.js";
 
 const { Paragraph, Text, Title } = Typography;
 
+function toAsciiUpper(text = "") {
+  return String(text)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toUpperCase()
+    .trim();
+}
+
 export default function EnrollmentPaymentModal({
   registration,
   paymentChoice,
@@ -24,6 +34,10 @@ export default function EnrollmentPaymentModal({
   onConfirm,
   validatePaymentImage,
 }) {
+  const transferContent = registration
+    ? `GHIDANH_${toAsciiUpper(registration.parentName)}_${registration.parentPhone}`
+    : "";
+
   return (
     <Modal
       open={Boolean(registration)}
@@ -58,7 +72,10 @@ export default function EnrollmentPaymentModal({
             <Col xs={24} sm={14}>
               <Space direction="vertical" size={8}>
                 <Text>
-                  Số tài khoản: <strong>0591000310133</strong>
+                  Số tài khoản:{" "}
+                  <Text strong copyable={{ text: "0591000310133" }}>
+                    0591000310133
+                  </Text>
                 </Text>
                 <Text>
                   Tên tài khoản: <strong>NGUYEN THI HUYEN</strong>
@@ -68,10 +85,9 @@ export default function EnrollmentPaymentModal({
                 </Text>
                 <Text>
                   Nội dung chuyển khoản:{" "}
-                  <strong>
-                    GHIDANH_{registration.parentName.toLocaleUpperCase()}_
-                    {registration.parentPhone}
-                  </strong>
+                  <Text strong copyable={{ text: transferContent }}>
+                    {transferContent}
+                  </Text>
                 </Text>
                 <Upload
                   accept={IMAGE_TYPES.join(",")}
@@ -110,16 +126,28 @@ export default function EnrollmentPaymentModal({
       )}
 
       <div className="enrollment-payment-actions">
-        <Button onClick={() => onConfirm("later")} disabled={paymentLoading}>
-          Nộp phí sau
-        </Button>
-        <Button
-          type="primary"
-          loading={paymentLoading}
-          onClick={() => onConfirm()}
-        >
-          {paymentChoice === "paid" ? "Gửi biên nhận" : "Hoàn tất đăng ký"}
-        </Button>
+        {paymentChoice === "paid" ? (
+          <>
+            <Button onClick={() => onConfirm("later")} disabled={paymentLoading}>
+              Nộp phí sau
+            </Button>
+            <Button
+              type="primary"
+              loading={paymentLoading}
+              onClick={() => onConfirm("paid")}
+            >
+              Gửi biên nhận
+            </Button>
+          </>
+        ) : (
+          <Button
+            type="primary"
+            loading={paymentLoading}
+            onClick={() => onConfirm("later")}
+          >
+            Hoàn tất đăng ký
+          </Button>
+        )}
       </div>
     </Modal>
   );

@@ -1,8 +1,13 @@
 const allowedTags = new Set([
-  "p", "br", "strong", "b", "em", "i", "u", "ul", "ol", "li",
-  "h2", "h3", "h4", "blockquote", "a", "img",
+  "p", "br", "strong", "b", "em", "i", "u", "s", "del", "strike",
+  "ul", "ol", "li", "h1", "h2", "h3", "h4", "blockquote", "a", "img",
+  "hr", "code", "pre", "span", "mark",
+  "table", "thead", "tbody", "tr", "th", "td",
 ]);
 const discardedTags = new Set(["script", "style", "iframe", "object", "embed", "svg", "math"]);
+
+const SAFE_ALIGN_VALUES = new Set(["left", "center", "right", "justify"]);
+const SAFE_COLOR_PATTERN = /^(#[0-9a-f]{3,8}|rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)|rgba\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*(0|1|0?\.\d+)\s*\)|[a-z]{3,20})$/i;
 
 function escapeHtml(value) {
   return value
@@ -18,6 +23,30 @@ function safeUrl(value, kind) {
   if (/^(https?:\/\/|\/|\.\/|\.\.\/|#)/i.test(url)) return url;
   if (kind === "href" && /^(mailto:|tel:)/i.test(url)) return url;
   return "";
+}
+
+function sanitizeInlineStyle(node, tag) {
+  const rawStyle = node.getAttribute("style");
+  if (!rawStyle) return "";
+  const safeParts = [];
+
+  for (const declaration of rawStyle.split(";")) {
+    const colonIndex = declaration.indexOf(":");
+    if (colonIndex === -1) continue;
+    const prop = declaration.slice(0, colonIndex).trim().toLowerCase();
+    const val = declaration.slice(colonIndex + 1).trim();
+    if (!val) continue;
+
+    if (prop === "text-align" && SAFE_ALIGN_VALUES.has(val.toLowerCase())) {
+      safeParts.push(`text-align: ${val.toLowerCase()}`);
+    } else if ((prop === "color" || prop === "background-color") && SAFE_COLOR_PATTERN.test(val)) {
+      safeParts.push(`${prop}: ${val}`);
+    } else if (tag === "img" && prop === "width" && /^\d{1,4}(%|px)$/.test(val)) {
+      safeParts.push(`width: ${val}`);
+    }
+  }
+
+  return safeParts.length ? ` style="${escapeHtml(safeParts.join("; "))}"` : "";
 }
 
 export function sanitizeRichHtml(value = "") {
@@ -38,7 +67,12 @@ export function sanitizeRichHtml(value = "") {
       const src = safeUrl(node.getAttribute("src"), "src");
       if (!src) return "";
       const alt = escapeHtml(node.getAttribute("alt") || "");
-      return `<img src="${escapeHtml(src)}" alt="${alt}">`;
+      const styleAttr = sanitizeInlineStyle(node, tag);
+      const widthAttr = node.getAttribute("width");
+      const safeWidth = widthAttr && /^\d{1,4}%?$/.test(widthAttr.trim())
+        ? ` width="${escapeHtml(widthAttr.trim())}"`
+        : "";
+      return `<img src="${escapeHtml(src)}" alt="${alt}"${safeWidth}${styleAttr}>`;
     }
     if (tag === "a") {
       const href = safeUrl(node.getAttribute("href"), "href");
@@ -46,8 +80,20 @@ export function sanitizeRichHtml(value = "") {
         ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${children}</a>`
         : children;
     }
-    if (tag === "br") return "<br>";
-    return `<${tag}>${children}</${tag}>`;
+    if (tag === "br" || tag === "hr") return `<${tag}>`;
+
+    const styleAttr = sanitizeInlineStyle(node, tag);
+    if (tag === "td" || tag === "th") {
+      const colspan = Number.parseInt(node.getAttribute("colspan"), 10);
+      const rowspan = Number.parseInt(node.getAttribute("rowspan"), 10);
+      const spanAttrs = [
+        Number.isFinite(colspan) && colspan > 1 ? ` colspan="${colspan}"` : "",
+        Number.isFinite(rowspan) && rowspan > 1 ? ` rowspan="${rowspan}"` : "",
+      ].join("");
+      return `<${tag}${spanAttrs}${styleAttr}>${children}</${tag}>`;
+    }
+
+    return `<${tag}${styleAttr}>${children}</${tag}>`;
   }
 
   return Array.from(document.body.childNodes, clean).join("");

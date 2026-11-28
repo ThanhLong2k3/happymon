@@ -5,11 +5,11 @@ export default function TestimonialsSection({ testimonials = [] }) {
   return (
     <>
       {/* 5. Cảm nhận từ Phụ huynh */}
-      <section className="site-section">
+      <section className="site-section home-testimonials-section">
         <div className="site-container">
           <div style={{ maxWidth: 780, marginBottom: 40 }}>
             <span className="eyebrow-tag">Góc Phụ Huynh</span>
-            <h2 className="section-title">Ba Mẹ Nói Gì Về Happy Montessori?</h2>
+            <h2 className="section-title">Ba mẹ chia sẻ gì về Happy Montessori?</h2>
             <p className="section-desc">
               Những cảm nhận và lời gửi gắm chân thành từ các gia đình đang gắn
               bó cùng trường.

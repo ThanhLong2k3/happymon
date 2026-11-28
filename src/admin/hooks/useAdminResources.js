@@ -184,6 +184,27 @@ export default function useAdminResources({
       successMessage: "Đã xóa sự kiện.",
     });
 
+  async function updateHomepageVisibility(type, item, isPublished) {
+    const isPost = type === "post";
+    const update = isPost
+      ? postsApi.setPostHomepageVisibility
+      : eventsApi.setEventHomepageVisibility;
+    const setItems = isPost ? setPosts : setEvents;
+    try {
+      const response = await update(adminFetch, token, item.id, isPublished);
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result.error || "KhÃ´ng thá»ƒ cáº­p nháº­t hiá»ƒn thá»‹ trang chá»§.");
+      }
+      setItems((previous) => previous.map((entry) =>
+        entry.id === item.id ? { ...entry, isPublished } : entry
+      ));
+      message.success(isPublished ? "ÄÃ£ hiá»‡n trÃªn trang chá»§." : "ÄÃ£ áº©n khá»i trang chá»§.");
+    } catch (error) {
+      if (!error.sessionExpired) message.error(error.message);
+    }
+  }
+
   async function handleModalSubmit(values) {
     try {
       const save = saveByType[modalType];
@@ -211,6 +232,7 @@ export default function useAdminResources({
       deleteProduct,
       deletePromotion,
       deleteEvent,
+      updateHomepageVisibility,
     },
     modalProps: {
       modalType,

@@ -1,7 +1,7 @@
-import { Button, Card, Popconfirm, Space, Table, Tag } from "antd";
+import { Button, Card, Popconfirm, Space, Switch, Table, Tag } from "antd";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 
-export default function PostsView({ activeMenu, renderSearch, openModal, filteredPosts, deletePost, adminTableScroll }) {
+export default function PostsView({ activeMenu, renderSearch, openModal, filteredPosts, deletePost, updateHomepageVisibility, adminTableScroll }) {
   return (
     <>
           {/* TAB 5: BÀI VIẾT & TIN TỨC (POSTS) */}
@@ -43,6 +43,24 @@ export default function PostsView({ activeMenu, renderSearch, openModal, filtere
                   },
                   { title: "Chuyên mục", dataIndex: "category", render: (cat) => <Tag color="green">{cat}</Tag> },
                   { title: "Ngày đăng", dataIndex: "publishedAt", width: 170 },
+                  {
+                    title: "Trang chủ",
+                    dataIndex: "isPublished",
+                    width: 150,
+                    render: (isPublished, record) => (
+                      <Space>
+                        <Switch
+                          checked={isPublished !== false && isPublished !== 0}
+                          checkedChildren="Hiện"
+                          unCheckedChildren="Ẩn"
+                          onChange={(checked) => updateHomepageVisibility("post", record, checked)}
+                        />
+                        <Tag color={isPublished !== false && isPublished !== 0 ? "green" : "default"}>
+                          {isPublished !== false && isPublished !== 0 ? "Đã đăng" : "Chưa đăng"}
+                        </Tag>
+                      </Space>
+                    ),
+                  },
                   {
                     title: "Thao tác",
                     fixed: "right",

@@ -23,6 +23,7 @@ export default function useEnrollmentRegistration() {
   const [paymentChoice, setPaymentChoice] = useState("paid");
   const [paymentFileList, setPaymentFileList] = useState([]);
   const [registration, setRegistration] = useState(null);
+  const [completedSummary, setCompletedSummary] = useState(null);
 
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
@@ -46,17 +47,16 @@ export default function useEnrollmentRegistration() {
         paymentToken: result.paymentToken,
         parentName: values.parentName,
         parentPhone: values.parentPhone,
+        childName: values.childName,
       });
+      setCompletedSummary(null);
       setPaymentChoice("paid");
       setPaymentFileList([]);
-      if (result.emailNotificationsSent) {
-        message.success("Đã gửi đăng ký và email xác nhận cho ba mẹ.");
-      } else {
-        message.warning(
-          "Đã lưu đăng ký, nhưng chưa gửi được email thông báo. Nhà trường cần kiểm tra cấu hình email.",
-          8,
-        );
-      }
+      message.success(
+        result.emailNotificationsSent
+          ? "Đã gửi đăng ký và email xác nhận cho ba mẹ."
+          : "Đã lưu thông tin đăng ký nhập học! Ba mẹ vui lòng chọn hình thức giữ chỗ.",
+      );
     } catch (error) {
       message.error(
         error instanceof TypeError
@@ -110,6 +110,13 @@ export default function useEnrollmentRegistration() {
           ? "Đã gửi biên nhận. Nhà trường sẽ xác nhận sau."
           : "Đã lưu đăng ký. Ba mẹ có thể nộp phí giữ chỗ sau.",
       );
+      setCompletedSummary({
+        id: registration.id,
+        parentName: registration.parentName,
+        parentPhone: registration.parentPhone,
+        childName: registration.childName,
+        paymentStatus: choice === "paid" ? "proof_submitted" : "later",
+      });
       setRegistration(null);
       setPaymentFileList([]);
       form.resetFields();
@@ -122,6 +129,10 @@ export default function useEnrollmentRegistration() {
     } finally {
       setPaymentLoading(false);
     }
+  }
+
+  function resetCompleted() {
+    setCompletedSummary(null);
   }
 
   function validatePaymentImage(file) {
@@ -145,9 +156,11 @@ export default function useEnrollmentRegistration() {
     paymentFileList,
     setPaymentFileList,
     registration,
+    completedSummary,
     minEnrollmentDate,
     submitRegistration,
     confirmPayment,
+    resetCompleted,
     validatePaymentImage,
   };
 }

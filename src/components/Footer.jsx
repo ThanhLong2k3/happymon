@@ -94,22 +94,7 @@ export default function Footer() {
         </Row>
 
         <div className="footer-bottom">
-          <span>
-            © {new Date().getFullYear()} Mầm non Happy Montessori — Hệ thống
-            giáo dục toàn diện.
-          </span>
-          <Space size="middle">
-            <span>
-              Được tạo nên với sự tận tâm{" "}
-              <HeartFilled style={{ color: "#e5bd61" }} />
-            </span>
-            <Link
-              to="/admin"
-              style={{ color: "#92a396", opacity: 0.6, fontSize: 11 }}
-            >
-              Portal Quản Trị ↗
-            </Link>
-          </Space>
+          <span>© {new Date().getFullYear()} Mầm non Happy Montessori.</span>
         </div>
       </div>
     </footer>

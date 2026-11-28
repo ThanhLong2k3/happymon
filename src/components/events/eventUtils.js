@@ -16,10 +16,17 @@ export function formatEventDate(eventDate) {
   const date = new Date(String(eventDate).replace(" ", "T"));
   if (Number.isNaN(date.getTime())) return "Chưa cập nhật thời gian";
 
-  return new Intl.DateTimeFormat("vi-VN", {
-    dateStyle: "long",
-    timeStyle: "short",
+  const formattedDate = new Intl.DateTimeFormat("vi-VN", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
   }).format(date);
+  const formattedTime = new Intl.DateTimeFormat("vi-VN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(date);
+  return `${formattedDate} · ${formattedTime}`;
 }
 
 export const eventStatusLabels = {

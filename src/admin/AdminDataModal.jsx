@@ -28,6 +28,7 @@ export default function AdminDataModal({
   adminFetch,
 }) {
   const modalTitle = modalTitles[modalType]?.[editingItem?.id ? "edit" : "create"];
+  const modalWidth = modalType === "promotion" ? 900 : 1140;
 
   return (
     <Modal
@@ -36,7 +37,8 @@ export default function AdminDataModal({
       open={modalVisible}
       onCancel={() => setModalVisible(false)}
       footer={null}
-      width={680}
+      width={modalWidth}
+      style={{ top: 24 }}
       destroyOnClose
     >
       <Form form={form} layout="vertical" onFinish={handleModalSubmit} style={{ marginTop: 16 }}>

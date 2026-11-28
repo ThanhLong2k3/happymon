@@ -14,6 +14,7 @@ import { createTestimonialsRouter } from "./testimonials.js";
 import { createPromotionsRouter } from "./promotions.js";
 import { createEventsRouter } from "./events.js";
 import { createManagedPagesRouter } from "./pages.js";
+import { createMediaRouter } from "./media.js";
 
 export function createAdminRouter({ database, root }) {
   const router = express.Router();
@@ -137,6 +138,40 @@ export function createAdminRouter({ database, root }) {
     }
     response.json({ message: "Đã đăng xuất thành công." });
   });
+
+  // 4. Đổi mật khẩu Admin
+  router.post("/change-password", adminAuthMiddleware, async (request, response, next) => {
+    const { currentPassword, newPassword } = request.body || {};
+    if (!currentPassword || !newPassword) {
+      response.status(400).json({ error: "Vui lòng nhập đầy đủ mật khẩu hiện tại và mật khẩu mới." });
+      return;
+    }
+    if (String(newPassword).length < 6) {
+      response.status(400).json({ error: "Mật khẩu mới phải có ít nhất 6 ký tự." });
+      return;
+    }
+
+    try {
+      const currentHash = hashPassword(String(currentPassword));
+      const [rows] = await database.execute(
+        "SELECT id FROM admins WHERE id = ? AND password_hash = ? LIMIT 1",
+        [request.admin.id, currentHash],
+      );
+      if (!rows.length) {
+        response.status(400).json({ error: "Mật khẩu hiện tại không chính xác." });
+        return;
+      }
+
+      const nextHash = hashPassword(String(newPassword));
+      await database.execute("UPDATE admins SET password_hash = ? WHERE id = ?", [
+        nextHash,
+        request.admin.id,
+      ]);
+      response.json({ message: "Đổi mật khẩu thành công." });
+    } catch (error) {
+      next(error);
+    }
+  });
   
   router.post(
     "/upload",
@@ -182,6 +217,7 @@ export function createAdminRouter({ database, root }) {
   router.use("/promotions", createPromotionsRouter({ database, adminAuthMiddleware }));
   router.use("/events", createEventsRouter({ database, adminAuthMiddleware }));
   router.use("/pages", createManagedPagesRouter({ database, adminAuthMiddleware }));
+  router.use("/media", createMediaRouter({ root, adminAuthMiddleware }));
 
   return router;
 }

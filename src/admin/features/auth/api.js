@@ -12,3 +12,14 @@ export function logout(token) {
     headers: { Authorization: `Bearer ${token}` },
   });
 }
+
+export function changePassword(apiFetch, token, payload) {
+  return apiFetch("/api/admin/change-password", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  });
+}

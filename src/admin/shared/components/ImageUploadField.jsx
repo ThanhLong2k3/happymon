@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Button, message, Typography, Upload } from "antd";
-import { UploadOutlined } from "@ant-design/icons";
+import { Button, Space, Typography, Upload, message } from "antd";
+import { PictureOutlined, UploadOutlined } from "@ant-design/icons";
+import MediaBrowserModal from "./MediaBrowserModal.jsx";
 
 const allowedImageTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const maxImageSize = 5 * 1024 * 1024;
@@ -9,6 +10,7 @@ const { Text } = Typography;
 export default function ImageUploadField({ value, onChange, apiFetch, token }) {
   const [uploading, setUploading] = useState(false);
   const [fileList, setFileList] = useState([]);
+  const [browserOpen, setBrowserOpen] = useState(false);
 
   useEffect(() => {
     setFileList(
@@ -67,29 +69,50 @@ export default function ImageUploadField({ value, onChange, apiFetch, token }) {
 
   return (
     <div>
-      <Upload
-        accept={allowedImageTypes.join(",")}
-        listType="picture"
-        fileList={fileList}
-        beforeUpload={validateImage}
-        customRequest={uploadImage}
-        onChange={({ fileList: nextFileList }) =>
-          setFileList(nextFileList.slice(-1))
-        }
-        onRemove={() => {
-          onChange(undefined);
-          setFileList([]);
-          return true;
-        }}
-        disabled={uploading}
-      >
-        <Button icon={<UploadOutlined />} loading={uploading} disabled={uploading}>
-          Tải ảnh lên
+      <Space wrap align="start">
+        <Upload
+          accept={allowedImageTypes.join(",")}
+          listType="picture"
+          fileList={fileList}
+          beforeUpload={validateImage}
+          customRequest={uploadImage}
+          onChange={({ fileList: nextFileList }) =>
+            setFileList(nextFileList.slice(-1))
+          }
+          onRemove={() => {
+            onChange(undefined);
+            setFileList([]);
+            return true;
+          }}
+          disabled={uploading}
+        >
+          <Button icon={<UploadOutlined />} loading={uploading} disabled={uploading}>
+            Tải ảnh lên
+          </Button>
+        </Upload>
+        <Button
+          icon={<PictureOutlined />}
+          onClick={() => setBrowserOpen(true)}
+          disabled={uploading}
+        >
+          Chọn từ thư viện
         </Button>
-      </Upload>
+      </Space>
       <Text type="secondary" style={{ display: "block", marginTop: 6, fontSize: 12 }}>
-        JPG, PNG, WebP hoặc GIF; tối đa 5 MB.
+        JPG, PNG, WebP hoặc GIF; tối đa 5 MB. Có thể tải mới hoặc chọn lại ảnh đã có.
       </Text>
+
+      <MediaBrowserModal
+        open={browserOpen}
+        onClose={() => setBrowserOpen(false)}
+        selectedUrl={value}
+        token={token}
+        apiFetch={apiFetch}
+        onSelect={(url) => {
+          onChange(url);
+          setBrowserOpen(false);
+        }}
+      />
     </div>
   );
 }

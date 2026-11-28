@@ -11,6 +11,13 @@ export function savePost(adminFetch, token, id, values) {
   });
 }
 
+export function setPostHomepageVisibility(adminFetch, token, id, isPublished) {
+  return adminApiRequest(adminFetch, token, `/api/admin/posts/${id}/homepage`, {
+    method: "PATCH",
+    body: { isPublished },
+  });
+}
+
 export function removePost(adminFetch, token, id) {
   return adminApiRequest(adminFetch, token, `/api/admin/posts/${id}`, {
     method: "DELETE",

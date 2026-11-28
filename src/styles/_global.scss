@@ -64,6 +64,47 @@ a {
   }
 }
 
+.site-wrapper {
+  .ant-input:not(textarea),
+  .ant-input-affix-wrapper,
+  .ant-select-single .ant-select-selector,
+  .ant-picker,
+  .ant-input-number {
+    height: 46px;
+    min-height: 46px;
+  }
+
+  .ant-input:not(textarea) {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .ant-input-affix-wrapper {
+    display: inline-flex;
+    align-items: center;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .ant-input-affix-wrapper .ant-input {
+    height: auto;
+    min-height: 0;
+  }
+
+  .ant-select-single .ant-select-selector {
+    align-items: center;
+  }
+
+  .ant-input-number-input-wrap,
+  .ant-input-number-input {
+    height: 100%;
+  }
+
+  textarea.ant-input {
+    min-height: 120px;
+  }
+}
+
 .eyebrow-tag {
   display: inline-flex;
   align-items: center;

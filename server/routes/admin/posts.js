@@ -7,9 +7,26 @@ export function createPostsRouter({ database, adminAuthMiddleware }) {
   router.get("/", adminAuthMiddleware, async (_request, response, next) => {
     try {
       const [rows] = await database.query(
-        "SELECT id, title, slug, category, excerpt, body, featured_image AS featuredImage, DATE_FORMAT(published_at, '%Y-%m-%d %H:%i:%s') AS publishedAt FROM posts ORDER BY published_at DESC, id DESC"
+        "SELECT id, title, slug, category, excerpt, body, featured_image AS featuredImage, DATE_FORMAT(published_at, '%Y-%m-%d %H:%i:%s') AS publishedAt, is_published AS isPublished FROM posts ORDER BY published_at DESC, id DESC"
       );
       response.json(rows);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.patch("/:id/homepage", adminAuthMiddleware, async (request, response, next) => {
+    try {
+      const isPublished = request.body?.isPublished ? 1 : 0;
+      const [result] = await database.execute(
+        "UPDATE posts SET is_published = ? WHERE id = ?",
+        [isPublished, request.params.id],
+      );
+      if (!result.affectedRows) {
+        response.status(404).json({ error: "Không tìm thấy bài viết." });
+        return;
+      }
+      response.json({ isPublished: Boolean(isPublished) });
     } catch (error) {
       next(error);
     }
@@ -41,10 +58,21 @@ export function createPostsRouter({ database, adminAuthMiddleware }) {
     const { id } = request.params;
     const { title, slug, category, excerpt, body, featuredImage } = request.body || {};
     try {
+      const [existing] = await database.execute("SELECT slug FROM posts WHERE id = ?", [id]);
+      const previousSlug = existing?.[0]?.slug;
+
       await database.execute(
         "UPDATE posts SET title = ?, slug = ?, category = ?, excerpt = ?, body = ?, featured_image = ? WHERE id = ?",
         [title, slug, category || "Góc chia sẻ", excerpt || "", body || "", featuredImage || null, id]
       );
+
+      if (previousSlug) {
+        await database.execute(
+          "UPDATE content_items SET slug = ?, title = ?, excerpt = ?, body = ?, featured_image = ? WHERE type = 'post' AND slug = ?",
+          [slug, title, excerpt || "", body || "", featuredImage || null, previousSlug]
+        );
+      }
+
       response.json({ message: "Cập nhật bài viết thành công." });
     } catch (error) {
       next(error);
@@ -54,7 +82,14 @@ export function createPostsRouter({ database, adminAuthMiddleware }) {
   router.delete("/:id", adminAuthMiddleware, async (request, response, next) => {
     const { id } = request.params;
     try {
+      const [existing] = await database.execute("SELECT slug FROM posts WHERE id = ?", [id]);
+      const previousSlug = existing?.[0]?.slug;
+
       await database.execute("DELETE FROM posts WHERE id = ?", [id]);
+      if (previousSlug) {
+        await database.execute("DELETE FROM content_items WHERE type = 'post' AND slug = ?", [previousSlug]);
+      }
+
       response.json({ message: "Đã xóa bài viết." });
     } catch (error) {
       next(error);

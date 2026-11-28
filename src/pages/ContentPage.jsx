@@ -1,12 +1,13 @@
 import { useParams, Link } from "react-router-dom";
 import { Typography, Button, Spin, Tag } from "antd";
-import { ArrowLeftOutlined } from "@ant-design/icons";
+import { ArrowLeftOutlined, ClockCircleOutlined, EnvironmentOutlined } from "@ant-design/icons";
 import {
   eventStatusLabels,
   formatEventDate,
   getEventStatus,
 } from "../components/events/eventUtils.js";
 import { toRichHtml } from "../utils/richContent.js";
+import EventCard from "../components/cards/EventCard.jsx";
 
 const { Title, Paragraph } = Typography;
 
@@ -20,6 +21,11 @@ export default function ContentPage({
 }) {
   const { slug: routeSlug } = useParams();
   const slug = routeSlug || forcedSlug;
+  const hidePublishedDate = [
+    "gioi-thieu-ve-mam-non-happy-montessori",
+    "chuong-trinh-montessori",
+    "thong-bao-tuyen-sinh",
+  ].includes(slug);
   const contentSourceItem = contentItems.find((entry) => entry.slug === slug);
   const eventSourceItem = events.find((entry) => entry.slug === slug);
   const sourceItem = contentSourceItem || (eventSourceItem && {
@@ -60,8 +66,14 @@ export default function ContentPage({
     : contentItems.filter((entry) => entry.type === "post");
   const recentPosts = item?.type === "post"
     ? postSource
-        .filter((entry) => entry.slug !== item.slug)
+        .filter((entry) => entry.slug !== item.slug && (entry.isPublished === undefined || Number(entry.isPublished) === 1))
         .sort((a, b) => new Date(b.publishedAt || b.date || 0) - new Date(a.publishedAt || a.date || 0))
+        .slice(0, 10)
+    : [];
+  const recentEvents = item?.type === "event"
+    ? events
+        .filter((event) => event.slug !== item.slug && (event.isPublished === undefined || Number(event.isPublished) === 1))
+        .sort((a, b) => new Date(b.eventDate || b.date || 0) - new Date(a.eventDate || a.date || 0))
         .slice(0, 10)
     : [];
 
@@ -92,7 +104,7 @@ export default function ContentPage({
 
   return (
     <div className="site-section">
-      <div className={`site-container content-page-layout${recentPosts.length ? " content-page-layout--with-sidebar" : ""}`}>
+      <div className={`site-container content-page-layout${recentPosts.length || recentEvents.length ? " content-page-layout--with-sidebar" : ""}`}>
         <article className="content-page-article">
         {routeSlug && (
           <Link
@@ -107,9 +119,9 @@ export default function ContentPage({
             <ArrowLeftOutlined /> Quay lại danh sách
           </Link>
         )}
-        <span className="eyebrow-tag">
-          {item.type === "event" ? "Sự kiện" : "Happy Montessori"}
-        </span>
+        {item.type !== "event" && (
+          <span className="eyebrow-tag">Happy Montessori</span>
+        )}
         <h1 className="section-title content-page-title">
           {item.title}
         </h1>
@@ -119,12 +131,12 @@ export default function ContentPage({
               {eventStatusLabels[getEventStatus(item.eventDate || item.date)]}
             </Tag>
             <time dateTime={item.eventDate || item.date || undefined}>
-              {formatEventDate(item.eventDate || item.date)}
+              <ClockCircleOutlined /> {formatEventDate(item.eventDate || item.date)}
             </time>
-            <span>{item.location || "Chưa cập nhật địa điểm"}</span>
+            <span><EnvironmentOutlined /> {item.location || "Chưa cập nhật địa điểm"}</span>
           </div>
         )}
-        {item.type !== "event" && item.date && (
+        {item.type !== "event" && !hidePublishedDate && item.date && (
           <div style={{ color: "#8a968e", fontSize: 13, marginBottom: 24 }}>
             Ngày đăng: {item.date.slice(0, 10)}
           </div>
@@ -181,28 +193,42 @@ export default function ContentPage({
           </Link>
         </div>
         </article>
-        {recentPosts.length > 0 && (
-          <aside className="recent-posts-sidebar" aria-label="Tin tức gần đây">
-            <Title level={3}>Tin tức gần đây</Title>
-            <ol>
-              {recentPosts.map((post) => (
-                <li key={post.slug}>
-                  <Link to={`/bai-viet/${post.slug}`}>
-                    <img
-                      src={post.featuredImage || "/media/placeholder.svg"}
-                      alt=""
-                      loading="lazy"
-                    />
-                    <span className="recent-posts-sidebar__title">{post.title}</span>
-                    {post.date && (
-                      <time dateTime={post.date}>
-                        {new Date(post.date.replace(" ", "T")).toLocaleDateString("vi-VN")}
-                      </time>
-                    )}
-                  </Link>
-                </li>
-              ))}
-            </ol>
+        {(recentPosts.length > 0 || recentEvents.length > 0) && (
+          <aside className="content-page-sidebar">
+            {recentPosts.length > 0 && (
+              <section className="recent-posts-sidebar" aria-label="Tin tức gần đây">
+                <Title level={3}>Tin tức gần đây</Title>
+                <ol>
+                  {recentPosts.map((post) => (
+                    <li key={post.slug}>
+                      <Link to={`/bai-viet/${post.slug}`}>
+                        <img
+                          src={post.featuredImage || "/media/placeholder.svg"}
+                          alt=""
+                          loading="lazy"
+                        />
+                        <span className="recent-posts-sidebar__title">{post.title}</span>
+                        {(post.date || post.publishedAt) && (
+                          <time dateTime={post.date || post.publishedAt}>
+                            {new Date((post.date || post.publishedAt).replace(" ", "T")).toLocaleDateString("vi-VN")}
+                          </time>
+                        )}
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+            {recentEvents.length > 0 && (
+              <section className="recent-events-sidebar" aria-label="Sự kiện gần đây">
+                <Title level={3}>Sự kiện gần đây</Title>
+                <div className="recent-events-sidebar__list">
+                  {recentEvents.map((event) => (
+                    <EventCard key={event.slug} event={event} />
+                  ))}
+                </div>
+              </section>
+            )}
           </aside>
         )}
       </div>

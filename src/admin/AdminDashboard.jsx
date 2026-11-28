@@ -68,6 +68,8 @@ export default function AdminDashboard() {
       activeMenu={activeMenu}
       stats={data.stats}
       adminUser={session.adminUser}
+      token={session.token}
+      adminFetch={session.adminFetch}
       onMenuChange={setActiveMenu}
       onLogout={session.logout}
       onOpenModal={resources.openModal}

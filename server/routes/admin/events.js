@@ -6,9 +6,26 @@ export function createEventsRouter({ database, adminAuthMiddleware }) {
   router.get("/", adminAuthMiddleware, async (_request, response, next) => {
     try {
       const [events] = await database.query(
-        "SELECT id, title, slug, summary, content, featured_image AS featuredImage, DATE_FORMAT(event_date, '%Y-%m-%d %H:%i:%s') AS eventDate, location, CASE WHEN event_date IS NULL THEN status WHEN DATE(event_date) > DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 HOUR)) THEN 'upcoming' WHEN DATE(event_date) = DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 HOUR)) THEN 'ongoing' ELSE 'completed' END AS status FROM events ORDER BY event_date DESC, id DESC"
+        "SELECT id, title, slug, summary, content, featured_image AS featuredImage, DATE_FORMAT(event_date, '%Y-%m-%d %H:%i:%s') AS eventDate, location, is_published AS isPublished, CASE WHEN event_date IS NULL THEN status WHEN DATE(event_date) > DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 HOUR)) THEN 'upcoming' WHEN DATE(event_date) = DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 HOUR)) THEN 'ongoing' ELSE 'completed' END AS status FROM events ORDER BY event_date DESC, id DESC"
       );
       response.json(events);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.patch("/:id/homepage", adminAuthMiddleware, async (request, response, next) => {
+    try {
+      const isPublished = request.body?.isPublished ? 1 : 0;
+      const [result] = await database.execute(
+        "UPDATE events SET is_published = ? WHERE id = ?",
+        [isPublished, request.params.id],
+      );
+      if (!result.affectedRows) {
+        response.status(404).json({ error: "KhÃ´ng tÃ¬m tháº¥y sá»± kiá»‡n." });
+        return;
+      }
+      response.json({ isPublished: Boolean(isPublished) });
     } catch (error) {
       next(error);
     }

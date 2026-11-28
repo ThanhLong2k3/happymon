@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
 import express from "express";
+import compression from "compression";
 import nodemailer from "nodemailer";
 import { createDatabasePool, verifyDatabase } from "./db.js";
 import { createAdminRouter } from "./routes/admin/index.js";
@@ -21,6 +22,7 @@ const app = express();
 const database = createDatabasePool();
 
 app.disable("x-powered-by");
+app.use(compression());
 app.use(express.json({ limit: "16kb" }));
 
 app.get("/api/health", async (_request, response, next) => {
@@ -76,7 +78,7 @@ app.get("/api/testimonials", async (_request, response, next) => {
 app.get("/api/events", async (_request, response, next) => {
   try {
     const [events] = await database.query(
-      "SELECT id, title, slug, summary, content, featured_image AS featuredImage, DATE_FORMAT(event_date, '%Y-%m-%d %H:%i:%s') AS eventDate, location, CASE WHEN event_date IS NULL THEN status WHEN DATE(event_date) > DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 HOUR)) THEN 'upcoming' WHEN DATE(event_date) = DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 HOUR)) THEN 'ongoing' ELSE 'completed' END AS status FROM events ORDER BY event_date DESC, id DESC"
+      "SELECT id, title, slug, summary, content, featured_image AS featuredImage, DATE_FORMAT(event_date, '%Y-%m-%d %H:%i:%s') AS eventDate, location, is_published AS isPublished, CASE WHEN event_date IS NULL THEN status WHEN DATE(event_date) > DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 HOUR)) THEN 'upcoming' WHEN DATE(event_date) = DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 HOUR)) THEN 'ongoing' ELSE 'completed' END AS status FROM events ORDER BY event_date DESC, id DESC"
     );
     response.json(events);
   } catch (error) {
@@ -185,24 +187,34 @@ app.get("/api/item/:type/:slug", async (request, response, next) => {
 // Endpoint tổng quan dữ liệu ban đầu cho trang chủ và ứng dụng (Data Bundle)
 app.get("/api/initial-data", async (_request, response, next) => {
   try {
-    const [teachers] = await database.query(
-      "SELECT id, name, slug, role_title AS roleTitle, class_name AS className, bio, avatar_url AS avatarUrl, display_order AS displayOrder FROM teachers WHERE is_active = 1 ORDER BY display_order ASC, id ASC"
-    );
-    const [programs] = await database.query(
-      "SELECT id, title, slug, category, age_group AS ageGroup, short_description AS shortDescription, description, featured_image AS featuredImage, display_order AS displayOrder FROM programs WHERE is_active = 1 ORDER BY display_order ASC, id ASC"
-    );
-    const [testimonials] = await database.query(
-      "SELECT id, parent_name AS parentName, slug, child_name AS childName, relationship, avatar_url AS avatarUrl, content, rating, display_order AS displayOrder FROM testimonials WHERE is_featured = 1 ORDER BY display_order ASC, id ASC"
-    );
-    const [events] = await database.query(
-      "SELECT id, title, slug, summary, content, featured_image AS featuredImage, DATE_FORMAT(event_date, '%Y-%m-%d %H:%i:%s') AS eventDate, location, CASE WHEN event_date IS NULL THEN status WHEN DATE(event_date) > DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 HOUR)) THEN 'upcoming' WHEN DATE(event_date) = DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 HOUR)) THEN 'ongoing' ELSE 'completed' END AS status FROM events ORDER BY event_date DESC, id DESC"
-    );
-    const [posts] = await database.query(
-      "SELECT id, title, slug, category, excerpt, body, featured_image AS featuredImage, DATE_FORMAT(published_at, '%Y-%m-%d %H:%i:%s') AS publishedAt, is_featured AS isFeatured FROM posts ORDER BY published_at DESC, id DESC"
-    );
-    const [contentItems] = await database.query(
-      "SELECT id, type, slug, title, DATE_FORMAT(published_at, '%Y-%m-%d %H:%i:%s') AS date, excerpt, body, featured_image AS featuredImage FROM content_items ORDER BY published_at DESC, id DESC"
-    );
+    response.set("Cache-Control", "no-store");
+    const [
+      [teachers],
+      [programs],
+      [testimonials],
+      [events],
+      [posts],
+      [contentItems],
+    ] = await Promise.all([
+      database.query(
+        "SELECT id, name, slug, role_title AS roleTitle, class_name AS className, bio, avatar_url AS avatarUrl, display_order AS displayOrder FROM teachers WHERE is_active = 1 ORDER BY display_order ASC, id ASC"
+      ),
+      database.query(
+        "SELECT id, title, slug, category, age_group AS ageGroup, short_description AS shortDescription, description, featured_image AS featuredImage, display_order AS displayOrder FROM programs WHERE is_active = 1 ORDER BY display_order ASC, id ASC"
+      ),
+      database.query(
+        "SELECT id, parent_name AS parentName, slug, child_name AS childName, relationship, avatar_url AS avatarUrl, content, rating, display_order AS displayOrder FROM testimonials WHERE is_featured = 1 ORDER BY display_order ASC, id ASC"
+      ),
+      database.query(
+        "SELECT id, title, slug, summary, content, featured_image AS featuredImage, DATE_FORMAT(event_date, '%Y-%m-%d %H:%i:%s') AS eventDate, location, is_published AS isPublished, CASE WHEN event_date IS NULL THEN status WHEN DATE(event_date) > DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 HOUR)) THEN 'upcoming' WHEN DATE(event_date) = DATE(DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 HOUR)) THEN 'ongoing' ELSE 'completed' END AS status FROM events ORDER BY event_date DESC, id DESC"
+      ),
+      database.query(
+        "SELECT id, title, slug, category, excerpt, body, featured_image AS featuredImage, DATE_FORMAT(published_at, '%Y-%m-%d %H:%i:%s') AS publishedAt, is_featured AS isFeatured, is_published AS isPublished FROM posts ORDER BY published_at DESC, id DESC"
+      ),
+      database.query(
+        "SELECT id, type, slug, title, DATE_FORMAT(published_at, '%Y-%m-%d %H:%i:%s') AS date, excerpt, body, featured_image AS featuredImage FROM content_items ORDER BY published_at DESC, id DESC"
+      ),
+    ]);
 
     response.json({
       teachers,
@@ -210,6 +222,8 @@ app.get("/api/initial-data", async (_request, response, next) => {
       testimonials,
       events,
       posts,
+      homepageEvents: events.filter((event) => Number(event.isPublished) === 1),
+      homepagePosts: posts.filter((post) => Number(post.isPublished) === 1),
       contentItems,
     });
   } catch (error) {
@@ -642,11 +656,16 @@ app.use((error, _request, response, _next) => {
   response.status(500).json({ error: "Máy chủ chưa xử lý được yêu cầu." });
 });
 
-app.use("/media", express.static(path.join(root, "public", "media")));
+app.use("/media", express.static(path.join(root, "public", "media"), { maxAge: "7d" }));
 
 if (existsSync(distPath)) {
-  app.use(express.static(distPath));
+  app.use(
+    "/assets",
+    express.static(path.join(distPath, "assets"), { maxAge: "1y", immutable: true }),
+  );
+  app.use(express.static(distPath, { maxAge: "1h" }));
   app.get(/.*/, (_request, response) => {
+    response.set("Cache-Control", "no-cache");
     response.sendFile(path.join(distPath, "index.html"));
   });
 }

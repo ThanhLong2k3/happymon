@@ -70,6 +70,7 @@ CREATE TABLE IF NOT EXISTS events (
   event_date DATETIME NULL,
   location VARCHAR(255) DEFAULT 'Trường Mầm non Happy Montessori',
   status ENUM('upcoming', 'completed', 'ongoing') DEFAULT 'completed',
+  is_published TINYINT(1) NOT NULL DEFAULT 1,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   KEY idx_event_date (event_date)
@@ -88,6 +89,7 @@ CREATE TABLE IF NOT EXISTS posts (
   published_at DATETIME NULL,
   view_count INT UNSIGNED DEFAULT 0,
   is_featured TINYINT(1) DEFAULT 0,
+  is_published TINYINT(1) NOT NULL DEFAULT 1,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   KEY idx_post_pub (published_at),

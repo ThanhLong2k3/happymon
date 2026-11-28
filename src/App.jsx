@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Routes, Route, useNavigate, useLocation } from "react-router-dom";
-import { ConfigProvider } from "antd";
+import { ConfigProvider, Spin } from "antd";
 import viVN from "antd/locale/vi_VN";
 import { antdThemeConfig } from "./theme.js";
 
@@ -10,18 +10,17 @@ import Footer from "./components/Footer.jsx";
 import FloatingCallButton from "./components/FloatingCallButton.jsx";
 
 // Pages
-import {
-  HomePage,
-  TeachersPage,
-  TestimonialsPage,
-  ListingPage,
-  ContentPage,
-  ProgramPage,
-  ContactPage,
-  StorePage,
-} from "./pages/index.js";
-import AdminDashboard from "./AdminDashboard.jsx";
-import ContactUsPage from "./pages/ContactUsPage.jsx";
+import HomePage from "./features/home/HomePage.jsx";
+
+const TeachersPage = lazy(() => import("./pages/TeachersPage.jsx"));
+const TestimonialsPage = lazy(() => import("./pages/TestimonialsPage.jsx"));
+const ListingPage = lazy(() => import("./pages/ListingPage.jsx"));
+const ContentPage = lazy(() => import("./pages/ContentPage.jsx"));
+const ProgramPage = lazy(() => import("./pages/ProgramPage.jsx"));
+const ContactPage = lazy(() => import("./pages/ContactPage.jsx"));
+const StorePage = lazy(() => import("./pages/StorePage.jsx"));
+const AdminDashboard = lazy(() => import("./AdminDashboard.jsx"));
+const ContactUsPage = lazy(() => import("./pages/ContactUsPage.jsx"));
 
 function useAppData() {
   const [data, setData] = useState({
@@ -30,13 +29,15 @@ function useAppData() {
     testimonials: [],
     events: [],
     posts: [],
+    homepageEvents: [],
+    homepagePosts: [],
     contentItems: [],
     loading: true,
   });
 
   useEffect(() => {
     let active = true;
-    fetch("/api/initial-data")
+    fetch("/api/initial-data", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((payload) => {
         if (!active || !payload) return;
@@ -46,6 +47,8 @@ function useAppData() {
           testimonials: payload.testimonials || [],
           events: payload.events || [],
           posts: payload.posts || [],
+          homepageEvents: payload.homepageEvents || [],
+          homepagePosts: payload.homepagePosts || [],
           contentItems: payload.contentItems || [],
           loading: false,
         });
@@ -80,15 +83,39 @@ export default function App() {
   return (
     <ConfigProvider theme={antdThemeConfig} locale={viVN}>
       {isAdmin ? (
-        <Routes>
-          <Route path="/admin/*" element={<AdminDashboard />} />
-        </Routes>
+        <Suspense
+          fallback={
+            <div style={{ display: "grid", minHeight: "100vh", placeItems: "center" }}>
+              <Spin size="large" />
+            </div>
+          }
+        >
+          <Routes>
+            <Route path="/admin/*" element={<AdminDashboard />} />
+          </Routes>
+        </Suspense>
       ) : (
         <div className="site-wrapper">
           <Header />
           <main>
-            <Routes>
-              <Route path="/" element={<HomePage {...appData} />} />
+            <Suspense
+              fallback={
+                <div style={{ textAlign: "center", padding: "100px 0" }}>
+                  <Spin size="large" />
+                </div>
+              }
+            >
+              <Routes>
+              <Route
+                path="/"
+                element={
+                  <HomePage
+                    {...appData}
+                    posts={appData.homepagePosts}
+                    events={appData.homepageEvents}
+                  />
+                }
+              />
               <Route
                 path="/doi-ngu"
                 element={
@@ -140,13 +167,15 @@ export default function App() {
                 path="/hoat-dong"
                 element={
                   <ListingPage
-                    items={appData.events.map((event) => ({
-                      ...event,
-                      type: "event",
-                      date: event.eventDate,
-                      body: event.content,
-                      excerpt: event.summary,
-                    }))}
+                    items={appData.events
+                      .filter((event) => Number(event.isPublished) === 1)
+                      .map((event) => ({
+                        ...event,
+                        type: "event",
+                        date: event.eventDate,
+                        body: event.content,
+                        excerpt: event.summary,
+                      }))}
                     loading={appData.loading}
                     types={["event"]}
                     title="Sự kiện tại Happy Montessori"
@@ -158,7 +187,9 @@ export default function App() {
                 path="/bai-viet"
                 element={
                   <ListingPage
-                    items={appData.posts.map((post) => ({
+                    items={appData.posts
+                      .filter((post) => Number(post.isPublished) === 1)
+                      .map((post) => ({
                       ...post,
                       type: "post",
                       date: post.publishedAt,
@@ -234,7 +265,8 @@ export default function App() {
                   />
                 }
               />
-            </Routes>
+              </Routes>
+            </Suspense>
           </main>
           <Footer />
           <FloatingCallButton />

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button, Space } from "antd";
 import { ArrowRightOutlined, LeftOutlined, RightOutlined } from "@ant-design/icons";
+import { richHtmlToText } from "../../../utils/richContent.js";
 
 const slides = [
   { image: "/image_slide/Slide1.jpg", title: "Hạnh phúc là ưu tiên hàng đầu" },
@@ -36,12 +37,14 @@ export default function HomeBannerCarousel({ posts = [] }) {
     setCurrentSlide((current) => (current - 1 + slides.length) % slides.length);
   const showNext = () =>
     setCurrentSlide((current) => (current + 1) % slides.length);
-  const activePost = posts[currentSlide % posts.length];
+  const activePost = posts.length > 0 ? posts[currentSlide % posts.length] : null;
   const activeSlide = slides[currentSlide];
-  const activePostDescription =
+  const rawDescription =
     activePost?.excerpt ||
     activePost?.summary ||
-    activePost?.body?.replace(/\s+/g, " ").slice(0, 220);
+    activePost?.body ||
+    "";
+  const activePostDescription = richHtmlToText(rawDescription).slice(0, 220);
 
   return (
     <section
@@ -63,7 +66,14 @@ export default function HomeBannerCarousel({ posts = [] }) {
             key={slide.image}
             aria-hidden={index !== currentSlide}
           >
-            <img className="hero-background" src={slide.image} alt="" />
+            <img
+              className="hero-background"
+              src={slide.image}
+              alt=""
+              loading={index === 0 ? "eager" : "lazy"}
+              decoding="async"
+              fetchPriority={index === 0 ? "high" : "low"}
+            />
           </div>
         ))}
       </div>

@@ -14,6 +14,13 @@ export function saveEvent(adminFetch, token, id, values) {
   });
 }
 
+export function setEventHomepageVisibility(adminFetch, token, id, isPublished) {
+  return adminApiRequest(adminFetch, token, `/api/admin/events/${id}/homepage`, {
+    method: "PATCH",
+    body: { isPublished },
+  });
+}
+
 export function removeEvent(adminFetch, token, id) {
   return adminApiRequest(adminFetch, token, `/api/admin/events/${id}`, {
     method: "DELETE",

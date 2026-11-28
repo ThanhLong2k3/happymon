@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Tag } from "antd";
-import { ArrowRightOutlined, EnvironmentOutlined } from "@ant-design/icons";
+import { ArrowRightOutlined, ClockCircleOutlined, EnvironmentOutlined } from "@ant-design/icons";
 import {
   eventStatusLabels,
   formatEventDate,
@@ -44,7 +44,7 @@ export default function EventCard({ event }) {
         <h3><Link to={`/hoat-dong/${event.slug}`}>{event.title}</Link></h3>
         <div className="event-card-meta">
           <time dateTime={event.eventDate || event.date || undefined}>
-            {formatEventDate(event.eventDate || event.date)}
+            <ClockCircleOutlined /> {formatEventDate(event.eventDate || event.date)}
           </time>
           <span><EnvironmentOutlined /> {event.location || "Chưa cập nhật địa điểm"}</span>
         </div>

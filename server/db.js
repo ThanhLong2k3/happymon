@@ -37,4 +37,16 @@ export async function verifyDatabase(pool) {
       "The MySQL connection works, but database tables are missing. Run npm run db:import.",
     );
   }
+
+  for (const table of ["posts", "events"]) {
+    const [columns] = await pool.execute(
+      "SELECT COUNT(*) AS found FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = 'is_published'",
+      [table],
+    );
+    if (columns[0].found === 0) {
+      await pool.query(
+        `ALTER TABLE \`${table}\` ADD COLUMN is_published TINYINT(1) NOT NULL DEFAULT 1`,
+      );
+    }
+  }
 }

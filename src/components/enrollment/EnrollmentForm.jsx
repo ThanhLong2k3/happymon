@@ -47,6 +47,9 @@ export default function EnrollmentForm({
             <Form.Item
               name="parentPhone"
               label="Số điện thoại"
+              normalize={(value) =>
+                typeof value === "string" ? value.replace(/\s+/g, "") : value
+              }
               rules={[
                 { required: true, message: "Vui lòng nhập số điện thoại." },
                 {
