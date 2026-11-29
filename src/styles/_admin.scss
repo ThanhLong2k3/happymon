@@ -463,6 +463,81 @@
     padding: 48px 0;
   }
 
+  &__layout {
+    display: flex;
+    gap: 16px;
+    align-items: stretch;
+    min-height: 0;
+  }
+
+  &__sidebar {
+    flex: 0 0 220px;
+    max-width: 220px;
+    border-right: 1px solid $color-border-subtle;
+    padding-right: 12px;
+    overflow-y: auto;
+    max-height: 58vh;
+  }
+
+  &__content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__tree-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background 0.15s;
+
+    &:hover {
+      background: rgba(136, 0, 153, 0.06);
+    }
+
+    &.is-active {
+      background: rgba(136, 0, 153, 0.1);
+      color: #880099;
+      font-weight: 700;
+    }
+  }
+
+  &__tree-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__tree-count {
+    flex-shrink: 0;
+    font-size: 11px;
+    color: $color-text-muted;
+    background: #f2eef4;
+    border-radius: 999px;
+    padding: 1px 7px;
+  }
+
+  .ant-tree-treenode {
+    padding: 0 !important;
+    width: 100%;
+  }
+
+  .ant-tree-node-content-wrapper {
+    width: 100%;
+  }
+
+  .ant-tree-indent {
+    display: none;
+  }
+
+  .ant-tree-switcher {
+    width: 18px;
+  }
+
   &__grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
@@ -542,6 +617,67 @@
     justify-content: flex-end;
     padding-top: 8px;
   }
+}
+
+.image-upload-field {
+  min-width: 0;
+  max-width: 100%;
+
+  .ant-space {
+    max-width: 100%;
+  }
+
+  .ant-space-item,
+  .ant-upload-wrapper {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .ant-upload-list {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  &__file {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid $color-border;
+    border-radius: 10px;
+    background: #fff;
+  }
+
+  &__thumbnail {
+    display: block;
+    flex: 0 0 60px;
+    width: 60px;
+    height: 60px;
+    overflow: hidden;
+    background: $color-primary-bg;
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__filename {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.admin-data-modal .ant-modal-title {
+  color: $color-primary-dark;
+  font-weight: 800;
 }
 
 @media (max-width: 991px) {

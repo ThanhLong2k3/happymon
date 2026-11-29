@@ -7,7 +7,7 @@ export default function TestimonialsSection({ testimonials = [] }) {
       {/* 5. Cảm nhận từ Phụ huynh */}
       <section className="site-section home-testimonials-section">
         <div className="site-container">
-          <div style={{ maxWidth: 780, marginBottom: 40 }}>
+          <div className="home-section-heading home-section-heading--stacked">
             <span className="eyebrow-tag">Góc Phụ Huynh</span>
             <h2 className="section-title">Ba mẹ chia sẻ gì về Happy Montessori?</h2>
             <p className="section-desc">

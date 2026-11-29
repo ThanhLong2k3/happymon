@@ -51,19 +51,22 @@ export default function useAdminResources({
     if (item) {
       form.setFieldsValue(
         type === "event"
-          ? { ...item, eventDate: item.eventDate?.replace(" ", "T").slice(0, 16) }
-          : type === "product"
           ? {
               ...item,
-              price: Number(item.price),
-              inStock: Boolean(item.inStock),
+              eventDate: item.eventDate?.replace(" ", "T").slice(0, 16),
             }
-          : type === "promotion"
+          : type === "product"
             ? {
                 ...item,
-                isActive: Boolean(item.isActive),
+                price: Number(item.price),
+                inStock: Boolean(item.inStock),
               }
-            : item
+            : type === "promotion"
+              ? {
+                  ...item,
+                  isActive: Boolean(item.isActive),
+                }
+              : item,
       );
       return;
     }
@@ -194,12 +197,18 @@ export default function useAdminResources({
       const response = await update(adminFetch, token, item.id, isPublished);
       if (!response.ok) {
         const result = await response.json().catch(() => ({}));
-        throw new Error(result.error || "KhÃ´ng thá»ƒ cáº­p nháº­t hiá»ƒn thá»‹ trang chá»§.");
+        throw new Error(
+          result.error || "Không thể cập nhật hiển thị trang chủ.",
+        );
       }
-      setItems((previous) => previous.map((entry) =>
-        entry.id === item.id ? { ...entry, isPublished } : entry
-      ));
-      message.success(isPublished ? "ÄÃ£ hiá»‡n trÃªn trang chá»§." : "ÄÃ£ áº©n khá»i trang chá»§.");
+      setItems((previous) =>
+        previous.map((entry) =>
+          entry.id === item.id ? { ...entry, isPublished } : entry,
+        ),
+      );
+      message.success(
+        isPublished ? "Đã hiện trên trang chủ." : "Đã ẩn khỏi trang chủ.",
+      );
     } catch (error) {
       if (!error.sessionExpired) message.error(error.message);
     }
@@ -213,7 +222,9 @@ export default function useAdminResources({
       const response = await save(adminFetch, token, editingItem?.id, values);
       if (!response.ok) throw new Error("Lưu thất bại.");
 
-      message.success(editingItem?.id ? "Cập nhật thành công!" : "Thêm mới thành công!");
+      message.success(
+        editingItem?.id ? "Cập nhật thành công!" : "Thêm mới thành công!",
+      );
       setModalVisible(false);
       fetchData();
     } catch (error) {

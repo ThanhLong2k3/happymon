@@ -22,7 +22,7 @@ export function createEventsRouter({ database, adminAuthMiddleware }) {
         [isPublished, request.params.id],
       );
       if (!result.affectedRows) {
-        response.status(404).json({ error: "KhÃ´ng tÃ¬m tháº¥y sá»± kiá»‡n." });
+        response.status(404).json({ error: "Không tìm thấy sự kiện." });
         return;
       }
       response.json({ isPublished: Boolean(isPublished) });

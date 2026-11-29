@@ -14,7 +14,7 @@ import { createTestimonialsRouter } from "./testimonials.js";
 import { createPromotionsRouter } from "./promotions.js";
 import { createEventsRouter } from "./events.js";
 import { createManagedPagesRouter } from "./pages.js";
-import { createMediaRouter } from "./media.js";
+import { createMediaRouter, resolveSafeMediaFolder } from "./media.js";
 
 export function createAdminRouter({ database, root }) {
   const router = express.Router();
@@ -191,12 +191,16 @@ export function createAdminRouter({ database, root }) {
       }
   
       try {
-        const uploadDirectory = path.join(root, "public", "media", "uploads");
+        const mediaRoot = path.join(root, "public", "media");
+        const requestedFolder = resolveSafeMediaFolder(mediaRoot, request.query?.folder);
+        const targetFolder = requestedFolder ? requestedFolder.normalized : "uploads";
+        const uploadDirectory = path.join(mediaRoot, ...targetFolder.split("/"));
         const fileName = `${crypto.randomUUID()}.${format.extension}`;
         await mkdir(uploadDirectory, { recursive: true });
         await writeFile(path.join(uploadDirectory, fileName), image, { flag: "wx" });
         response.status(201).json({
-          url: `/media/uploads/${fileName}`,
+          url: `/media/${targetFolder}/${fileName}`,
+          folder: targetFolder,
           contentType: format.contentType,
         });
       } catch (error) {

@@ -9,7 +9,7 @@ export default function EventsSection({ events = [] }) {
   return (
     <section className="site-section home-events-section" style={{ background: "#ffffff" }}>
       <div className="site-container">
-        <div className="events-section-heading">
+        <div className="home-section-heading events-section-heading">
           <div>
             <span className="eyebrow-tag">Happy Montessori</span>
             <h2 className="section-title">Sự kiện tại Happy Montessori</h2>
@@ -18,7 +18,7 @@ export default function EventsSection({ events = [] }) {
             </p>
           </div>
           <Link to="/hoat-dong">
-            <Button shape="round">Xem tất cả sự kiện →</Button>
+            <Button type="primary" shape="round">Xem tất cả sự kiện →</Button>
           </Link>
         </div>
         <HomeCardCarousel

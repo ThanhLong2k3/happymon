@@ -10,14 +10,7 @@ export default function PostsSection({ posts = [] }) {
       {posts.length > 0 && (
         <section className="site-section">
           <div className="site-container">
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-end",
-                marginBottom: 36,
-              }}
-            >
+            <div className="home-section-heading">
               <div>
                 <span className="eyebrow-tag">Góc chia sẻ kiến thức</span>
                 <h2 className="section-title">
@@ -28,7 +21,7 @@ export default function PostsSection({ posts = [] }) {
                 </p>
               </div>
               <Link to="/bai-viet">
-                <Button shape="round">Tất cả bài viết →</Button>
+                <Button type="primary" shape="round">Tất cả bài viết →</Button>
               </Link>
             </div>
             <HomeCardCarousel

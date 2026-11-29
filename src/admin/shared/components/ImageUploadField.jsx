@@ -68,12 +68,31 @@ export default function ImageUploadField({ value, onChange, apiFetch, token }) {
   }
 
   return (
-    <div>
+    <div className="image-upload-field">
       <Space wrap align="start">
         <Upload
           accept={allowedImageTypes.join(",")}
           listType="picture"
           fileList={fileList}
+          showUploadList={{ showPreviewIcon: false }}
+          itemRender={(_, file, __, actions) => (
+            <div className="image-upload-field__file" title={file.name}>
+              <span className="image-upload-field__thumbnail">
+                <img src={file.thumbUrl || file.url} alt="" />
+              </span>
+              <span className="image-upload-field__filename">{file.name}</span>
+              <Button
+                type="text"
+                size="small"
+                danger
+                aria-label="Xóa ảnh"
+                title="Xóa ảnh"
+                onClick={actions.remove}
+              >
+                ×
+              </Button>
+            </div>
+          )}
           beforeUpload={validateImage}
           customRequest={uploadImage}
           onChange={({ fileList: nextFileList }) =>

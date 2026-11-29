@@ -224,7 +224,7 @@ export default function ContentPage({
                 <Title level={3}>Sự kiện gần đây</Title>
                 <div className="recent-events-sidebar__list">
                   {recentEvents.map((event) => (
-                    <EventCard key={event.slug} event={event} />
+                    <EventCard key={event.slug} event={event} showDescription={false} />
                   ))}
                 </div>
               </section>

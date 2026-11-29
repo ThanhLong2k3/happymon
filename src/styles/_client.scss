@@ -164,6 +164,10 @@
       position: relative;
       padding: 12px 8px;
 
+      &:first-child {
+        padding-left: 0;
+      }
+
       &.active,
       &:hover {
         color: #ffffff;
@@ -173,7 +177,7 @@
         content: "";
         position: absolute;
         bottom: 8px;
-        left: 8px;
+        left: 0;
         right: 8px;
         height: 2px;
         background: #ffffff;
@@ -424,7 +428,6 @@
     position: relative;
     z-index: 1;
     padding-right: 72px;
-    padding-left: 72px;
   }
 
   .hero-slider-arrow {
@@ -553,7 +556,7 @@
   gap: 24px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  padding: 8px 54px 14px;
+  padding: 8px 0 14px;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 
@@ -579,6 +582,7 @@
 
 .home-carousel {
   position: relative;
+  overflow: clip;
 
   .home-carousel-arrow {
     position: absolute;
@@ -614,18 +618,13 @@
     }
 
     &--previous {
-      left: 4px;
+      left: 8px;
     }
 
     &--next {
-      right: 4px;
+      right: 8px;
     }
   }
-}
-
-.home-carousel:has(.home-card-track--testimonials),
-.home-carousel:has(.home-card-track--events) {
-  overflow: hidden;
 }
 
 .home-card-track--testimonials,
@@ -634,6 +633,18 @@
   padding-left: 0;
 
   .home-card-track-item {
+    flex: 0 0 calc((100% - 48px) / 3);
+    max-width: calc((100% - 48px) / 3);
+  }
+}
+
+@media (min-width: 1200px) {
+  .home-card-track--teachers .home-card-track-item {
+    flex: 0 0 calc((100% - 72px) / 4);
+    max-width: calc((100% - 72px) / 4);
+  }
+
+  .home-card-track--content .home-card-track-item {
     flex: 0 0 calc((100% - 48px) / 3);
     max-width: calc((100% - 48px) / 3);
   }
@@ -782,9 +793,10 @@
 }
 
 @include respond-to(mobile) {
-  .home-carousel:has(.home-card-track--testimonials),
-  .home-carousel:has(.home-card-track--events) {
-    overflow: hidden;
+  .home-carousel {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
   }
 
   .home-card-track {
@@ -801,16 +813,40 @@
   }
 
   .home-carousel .home-carousel-arrow {
+    position: relative;
+    inset: auto;
     width: 34px;
     height: 34px;
+    transform: none;
+
+    &:hover {
+      transform: scale(1.05);
+    }
 
     &--previous {
-      left: 2px;
+      left: calc(50% - 42px);
     }
 
     &--next {
-      right: 2px;
+      right: calc(50% - 42px);
     }
+  }
+
+  .home-carousel .home-carousel-arrow--previous {
+    order: 1;
+    align-self: flex-start;
+    margin: 12px 0 0 calc(50% - 42px);
+  }
+
+  .home-carousel .home-carousel-arrow--next {
+    order: 2;
+    align-self: flex-end;
+    margin: -34px calc(50% - 42px) 0 0;
+  }
+
+  .home-carousel .home-card-track {
+    order: 0;
+    width: 100%;
   }
 }
 
@@ -930,12 +966,32 @@
   }
 }
 
-.events-section-heading {
+.home-section-heading {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
   margin-bottom: 36px;
+
+  > div {
+    min-width: 0;
+  }
+
+  > a {
+    flex: 0 0 auto;
+  }
+}
+
+.home-section-heading--stacked > div {
+  max-width: 780px;
+}
+
+.home-section-heading.home-section-heading--stacked {
+  display: block;
+}
+
+.events-section-heading {
+  @extend .home-section-heading;
 }
 
 .home-testimonials-section {
@@ -947,10 +1003,28 @@
 }
 
 @media (max-width: 767px) {
-  .events-section-heading {
-    align-items: flex-start;
+  .home-section-heading {
     flex-direction: column;
-    gap: 16px;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 24px;
+
+    > div {
+      width: 100%;
+    }
+
+    .section-title,
+    .section-desc {
+      max-width: 100%;
+    }
+
+    > a {
+      margin: 0;
+    }
+  }
+
+  .home-section-heading--stacked {
+    margin-bottom: 28px;
   }
 }
 

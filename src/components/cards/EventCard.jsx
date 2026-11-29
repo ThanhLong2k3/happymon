@@ -15,12 +15,11 @@ const statusColors = {
   unknown: "default",
 };
 
-export default function EventCard({ event }) {
+export default function EventCard({ event, showDescription = true }) {
   const status = getEventStatus(event.eventDate || event.date);
   const description = richHtmlToText(
     event.summary || event.excerpt || event.content || event.body || ""
   );
-
   return (
     <article className="content-item-card event-item-card">
       <div className="card-media">
@@ -48,7 +47,7 @@ export default function EventCard({ event }) {
           </time>
           <span><EnvironmentOutlined /> {event.location || "Chưa cập nhật địa điểm"}</span>
         </div>
-        {description && <p>{description}</p>}
+        {showDescription && description && <p>{description}</p>}
         <Link className="event-card-detail" to={`/hoat-dong/${event.slug}`}>
           Xem chi tiết <ArrowRightOutlined />
         </Link>

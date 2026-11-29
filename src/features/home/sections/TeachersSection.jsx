@@ -9,14 +9,7 @@ export default function TeachersSection({ teachers = [] }) {
       {/* 4. Đội ngũ Giáo viên */}
       <section className="site-section" style={{ background: "#fbf7fc" }}>
         <div className="site-container">
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "flex-end",
-              marginBottom: 36,
-            }}
-          >
+          <div className="home-section-heading">
             <div>
               <span className="eyebrow-tag">Những người gieo mầm</span>
               <h2 className="section-title">
@@ -28,7 +21,7 @@ export default function TeachersSection({ teachers = [] }) {
               </p>
             </div>
             <Link to="/doi-ngu">
-              <Button shape="round">Xem tất cả giáo viên →</Button>
+              <Button type="primary" shape="round">Xem tất cả giáo viên →</Button>
             </Link>
           </div>
           <HomeCardCarousel
