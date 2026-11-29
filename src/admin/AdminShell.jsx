@@ -215,6 +215,7 @@ export default function AdminShell({
                   type="text"
                   icon={<SettingOutlined />}
                   onClick={() => setPasswordModalOpen(true)}
+                  hidden
                   style={{ color: "#625b68" }}
                 />
               </Tooltip>
