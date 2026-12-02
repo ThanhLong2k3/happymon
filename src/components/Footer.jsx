@@ -14,7 +14,7 @@ export default function Footer() {
         <Row gutter={[40, 36]} className="footer-grid">
           <Col xs={24} md={10}>
             <div className="footer-brand-title">
-              TRƯỜNG MẦM NON HAPPY MONTESSORI
+              MẦM NON HAPPY MONTESSORI
             </div>
             <p
               style={{

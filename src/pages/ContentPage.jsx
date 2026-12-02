@@ -136,7 +136,7 @@ export default function ContentPage({
             <span><EnvironmentOutlined /> {item.location || "Chưa cập nhật địa điểm"}</span>
           </div>
         )}
-        {item.type !== "event" && !hidePublishedDate && item.date && (
+        {item.type !== "event" && item.type !== "course" && !hidePublishedDate && item.date && (
           <div style={{ color: "#8a968e", fontSize: 13, marginBottom: 24 }}>
             Ngày đăng: {item.date.slice(0, 10)}
           </div>

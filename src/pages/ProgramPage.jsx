@@ -37,7 +37,7 @@ export default function ProgramPage({ contentItems = [], programs = [], loading 
             <Row gutter={[24, 28]}>
               {courses.map((item) => (
                 <Col xs={24} sm={12} md={8} key={item.id}>
-                  <ContentCard item={item} label="Câu lạc bộ" />
+                  <ContentCard item={item} label="Câu lạc bộ" showDate={false} />
                 </Col>
               ))}
             </Row>

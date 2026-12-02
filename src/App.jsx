@@ -76,7 +76,7 @@ export default function App() {
       document.title = "Cổng Quản Trị — Happy Montessori";
     } else {
       document.title =
-        "Trường Mầm non Happy Montessori — Hạnh phúc · Trí tuệ · Nhân ái";
+        "Mầm non Happy Montessori";
     }
   }, [isAdmin]);
 

@@ -19,7 +19,16 @@ export default function EnrollmentForm({
         form={form}
         layout="vertical"
         onFinish={onSubmit}
-        requiredMark="optional"
+        requiredMark={(label, { required }) => (
+          <>
+            {label}
+            {required && (
+              <span style={{ color: "#ff4d4f", marginLeft: 4 }} aria-hidden="true">
+                *
+              </span>
+            )}
+          </>
+        )}
       >
         <Title level={4} className="enrollment-form-section-title">
           Thông tin phụ huynh

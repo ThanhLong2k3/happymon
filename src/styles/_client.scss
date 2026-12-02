@@ -154,7 +154,8 @@
   .nav-menu {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
+    gap: 18px;
     width: 100%;
 
     a {
@@ -162,7 +163,8 @@
       font-weight: 600;
       color: rgba(255, 255, 255, 0.9);
       position: relative;
-      padding: 12px 8px;
+      padding: 12px 4px;
+      white-space: nowrap;
 
       &:first-child {
         padding-left: 0;
@@ -177,15 +179,20 @@
         content: "";
         position: absolute;
         bottom: 8px;
-        left: 0;
-        right: 8px;
+        left: 4px;
+        right: 4px;
         height: 2px;
         background: #ffffff;
         border-radius: 999px;
       }
+
+      &:first-child.active::after {
+        left: 0;
+      }
     }
 
     > a:last-child {
+      margin-left: auto;
       padding: 0;
 
       .ant-btn {

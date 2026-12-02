@@ -3,7 +3,7 @@ import { Tag } from "antd";
 import { ArrowRightOutlined } from "@ant-design/icons";
 import { richHtmlToText } from "../../utils/richContent.js";
 
-export default function ContentCard({ item, label, toPrefix = "/bai-viet" }) {
+export default function ContentCard({ item, label, toPrefix = "/bai-viet", showDate = true }) {
   const dateStr = item.date || item.publishedAt || item.eventDate;
   const description = richHtmlToText(
     item.excerpt || item.summary || richHtmlToText(item.body || "").slice(0, 140)
@@ -46,7 +46,9 @@ export default function ContentCard({ item, label, toPrefix = "/bai-viet" }) {
         )}
       </div>
       <div className="card-details">
-        {dateStr && <span className="card-date">{dateStr.slice(0, 10)}</span>}
+        {showDate && item?.type !== "course" && dateStr && (
+          <span className="card-date">{dateStr.slice(0, 10)}</span>
+        )}
         <h3>
           <Link to={to}>{item.title}</Link>
         </h3>

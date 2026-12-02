@@ -57,7 +57,21 @@ export default function ContactUsPage() {
 
           <div className="contact-us-form-panel">
             <h2>Ba mẹ cần chúng tôi hỗ trợ gì?</h2>
-            <Form form={form} layout="vertical" onFinish={submitContact} requiredMark={false}>
+            <Form
+              form={form}
+              layout="vertical"
+              onFinish={submitContact}
+              requiredMark={(label, { required }) => (
+                <>
+                  {label}
+                  {required && (
+                    <span style={{ color: "#ff4d4f", marginLeft: 4 }} aria-hidden="true">
+                      *
+                    </span>
+                  )}
+                </>
+              )}
+            >
               <Form.Item label="Họ và tên" name="name" rules={[{ required: true, min: 2, max: 100, message: "Vui lòng nhập họ và tên." }]}>
                 <Input placeholder="Nguyễn Văn A" autoComplete="name" />
               </Form.Item>
